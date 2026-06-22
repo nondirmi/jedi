@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jedi Knight Graduation - Mission</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=News+Cycle:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* SETUP GENERALE */
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #020205;
+            color: #94a3b8;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- 1. SPADA LASER SCROLL PROGRESS BAR --- */
+        #lightsaber-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: rgba(2, 2, 5, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            border-bottom: 1px solid #1e293b;
+            display: none; /* Nascosto durante l'intro */
+        }
+        #saber-hilt {
+            width: 35px;
+            height: 12px;
+            background: linear-gradient(to bottom, #7f8c8d, #bdc3c7, #34495e);
+            border-radius: 3px 0 0 3px;
+            border: 1px solid #2c3e50;
+            position: relative;
+            flex-shrink: 0;
+        }
+        #saber-hilt::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 2px;
+            width: 3px;
+            height: 6px;
+            background: #e74c3c; /* Pulsante rosso attivazione */
+            border-radius: 1px;
+        }
+        #saber-blade-container {
+            flex-grow: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0 4px 4px 0;
+            margin-left: 2px;
+            overflow: hidden;
+        }
+        #saber-blade {
+            height: 100%;
+            width: 0%;
+            background-color: #00ffcc; /* Spada laser ciano */
+            box-shadow: 0 0 8px #00ffcc, 0 0 18px #00ffcc, 0 0 25px rgba(0, 255, 204, 0.5);
+            border-radius: 0 4px 4px 0;
+            transition: width 0.1s ease-out;
+        }
+
+        /* --- 2. INTRO STAR WARS (CRAWL) --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Testo d'apertura blu classico */
+        #start-text-blue {
+            color: #4bd5ee;
+            font-size: 28px;
+            font-weight: 400;
+            width: 18em;
+            text-align: left;
+            margin-bottom: 20px;
+            animation: fadeOutBlue 5s forwards;
+            font-family: 'News Cycle', sans-serif;
+            opacity: 0;
+        }
+
+        @keyframes fadeOutBlue {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; display: none; }
+        }
+
+        /* Contenitore della prospettiva 3D per lo scorrimento */
+        #crawl-container {
+            position: absolute;
+            width: 60%;
+            height: 100%;
+            bottom: 0;
+            left: 20%;
+            font-size: 30px;
+            font-weight: bold;
+            text-align: justify;
+            overflow: hidden;
+            transform-origin: 50% 100%;
+            transform: perspective(300px) rotateX(25deg);
+            opacity: 0;
+            animation: fadeInCrawl 1s forwards 5s;
+        }
+
+        @keyframes fadeInCrawl {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #crawl-content {
+            position: absolute;
+            top: 100%;
+            width: 100%;
+            animation: scrollText 45s linear forwards 5.5s;
+            color: #ffe81f; /* Giallo Star Wars */
+            font-family: 'News Cycle', sans-serif;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+
+        #crawl-content h1 {
+            text-align: center;
+            font-size: 55px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+
+        #crawl-content h2 {
+            text-align: center;
+            font-size: 35px;
+            margin: 0 0 30px 0;
+            text-transform: uppercase;
+            color: #ffe81f;
+        }
+
+        #crawl-content p {
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        @keyframes scrollText {
+            0% { top: 100%; }
+            100% { top: -160%; }
+        }
+
+        /* Bottone Salta Intro */
+        .skip-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 232, 31, 0.1);
+            color: #ffe81f;
+            border: 1px solid #ffe81f;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10001;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .skip-btn:hover {
+            background: #ffe81f;
+            color: #000;
+            box-shadow: 0 0 15px #ffe81f;
+        }
+
+        /* --- 3. PAGINA PRINCIPALE (DASHBOARD) --- */
+        #main-content {
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #0c0d19 0%, #030307 100%);
+            position: relative;
+        }
+
+        /* Stelle di Sfondo */
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.3;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .section {
+            width: 90%;
+            max-width: 1000px;
+            background: rgba(13, 17, 30, 0.7);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 40px;
+            z-index: 2;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            color: #ffe81f;
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 232, 31, 0.4);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #00ffcc;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- 4. SPACE INVADERS GAME --- */
+        #game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        #gameCanvas {
+            background: #020205;
+            border: 2px solid #00ffcc;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+            max-width: 100%;
+            display: block;
+        }
+
+        .game-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .game-btn {
+            background: rgba(0, 255, 204, 0.1);
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+        }
+        .game-btn:active {
+            background: #00ffcc;
+            color: #000;
+        }
+
+        /* Ologramma di Vittoria (Messaggio Segreto) */
+        #hologram-container {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            border: 1px dashed #00ffcc;
+            background: rgba(0, 255, 204, 0.05);
+            border-radius: 8px;
+            animation: holographicGlow 2s infinite alternate;
+        }
+
+        @keyframes holographicGlow {
+            0% { box-shadow: 0 0 10px rgba(0,255,204,0.1); }
+            100% { box-shadow: 0 0 25px rgba(0,255,204,0.4); }
+        }
+
+        .holo-title {
+            color: #00ffcc;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .holo-message {
+            font-style: italic;
+            color: #e2e8f0;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #475569;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SPADA LASER SCROLL BAR -->
+    <div id="lightsaber-container">
+        <div id="saber-hilt"></div>
+        <div id="saber-blade-container">
+            <div id="saber-blade"></div>
+        </div>
+    </div>
+
+    <!-- 2. INTRO STAR WARS (CRAWL) -->
+    <div id="intro-screen">
+        <div id="start-text-blue">
+            Tanto tempo fa, in una facoltà universitaria molto, molto lontana...
+        </div>
+        
+        <div id="crawl-container">
+            <div id="crawl-content">
+                <h1>Episodio I</h1>
+                <h2>Il Maestro Jedi in Giurisprudenza</h2>
+                <p>Per cinque lunghissimi anni, il giovane padawan Stefano ha affrontato le minacce più oscure della galassia accademica.</p>
+                <p>Nelle paludi di lezioni infinite e tra le grinfie di assistenti spietati, ha affinato la sua mente e fortificato la sua pazienza.</p>
+                <p>Ora, l'ultimo grande scontro lo attende di fronte al Consiglio Jedi dei Professori per ricevere l'agognato titolo di Dottore...</p>
+                <p>Ma gli archivi segreti rivelano che, proprio negli ultimi due mesi di questa odissea, un inaspettato raggio di luce ha illuminato la sua orbita...</p>
+            </div>
+        </div>
+
+        <button class="skip-btn" onclick="skipIntro()">Salto nell'Iperspazio &gt;&gt;</button>
+    </div>
+
+    <!-- 3. PAGINA PRINCIPALE -->
+    <div id="main-content">
+        <div class="stars"></div>
+        
+        <div class="section">
+            <h1 class="header-title">Maestro Jedi d'Ingegneria</h1>
+            <p class="subtitle">Livello di Forza: Massimo (Laureato)</p>
+            <p style="text-align: center;">Benvenuto nel tuo archivio, Neo-Dottore! Per sbloccare la trasmissione olografica segreta, devi superare l'ultimo sbarramento accademico rimasto.</p>
+        </div>
+
+        <!-- 4. IL VIDEOGIOCO -->
+        <div class="section" id="game-wrapper">
+            <h2 style="color: #00ffcc; text-transform: uppercase; margin-bottom: 20px; text-align: center;">
+                Missione: Abbatti gli Esami!
+            </h2>
+            <p style="margin-bottom: 15px; font-size: 15px; text-align: center;">
+                Pilota la tua Tesi (usa le <strong>frecce direzionali</strong> o i <strong>tasti sotto</strong>) e premi <strong>Spazio</strong> (o "Spara") per eliminare gli esami rimasti prima che ti colpiscano!
+            </p>
+            
+            <canvas id="gameCanvas" width="600" height="350"></canvas>
+            
+            <div class="game-controls">
+                <button class="game-btn" id="leftBtn"><i class="fa-solid fa-arrow-left"></i> Sinistra</button>
+                <button class="game-btn" id="shootBtn"><i class="fa-solid fa-crosshairs"></i> Spara</button>
+                <button class="game-btn" id="rightBtn"><i class="fa-solid fa-arrow-right"></i> Destra</button>
+            </div>
+
+            <!-- Ologramma di Vittoria Sbloccato -->
+            <div id="hologram-container">
+                <div class="holo-title"><i class="fa-solid fa-satellite-dish"></i> Ologramma Ricevuto</div>
+                <p class="holo-message">
+                    "Congratulazioni, Maestro! Hai sconfitto anche l'ultimo esame. Chi l'avrebbe mai detto che, dopo aver orbitato nella stessa università per 5 anni senza dirci una parola, avremmo fatto un salto nell'iperspazio proprio negli ultimi due mesi? Sono felicissima di averti conosciuto davvero. Che la Forza sia con te... anche fuori da qui!"
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Creato con la Forza per una persona speciale.
+        </div>
+    </div>
+
+    <!-- Audio Player invisibile per la colonna sonora reale (può essere attivato rimuovendo il commento o inserendo un link funzionante) -->
+    <!-- <audio id="space-music" loop autoplay><source src="star_wars_theme.mp3" type="audio/mpeg"></audio> -->
+
+    <script>
+        // --- LOGICA DI NAVIGAZIONE E INTRO ---
+        function skipIntro() {
+            const intro = document.getElementById('intro-screen');
+            intro.style.transition = 'opacity 1s ease';
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                document.getElementById('lightsaber-container').style.display = 'flex';
+                // Attiva lo scroll progressivo
+                initScrollProgress();
+            }, 1000);
+        }
+
+        // Salta automaticamente dopo 50 secondi se l'utente non preme nulla
+        setTimeout(() => {
+            if (document.getElementById('intro-screen').style.display !== 'none') {
+                skipIntro();
+            }
+        }, 51000);
+
+        // --- PROGRESS BAR SPADA LASER ---
+        function initScrollProgress() {
+            window.addEventListener('scroll', () => {
+                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                document.getElementById("saber-blade").style.width = scrolled + "%";
+            });
+        }
+
+        // --- MINIGIOCO SPACE INVADERS ---
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Parametri Gioco
+        let player = { x: 280, y: 300, width: 40, height: 20, speed: 6 };
+        let bullets = [];
+        let enemies = [];
+        let score = 0;
+        let gameOver = false;
+        let gameWon = false;
+
+        const enemyNames = ["FISICA", "ANALISI", "TASSE", "ANSIETA", "PROFESSORI", "TIROCINIO"];
+
+        // Input Keyboard
+        let keys = {};
+        document.addEventListener("keydown", (e) => keys[e.key] = true);
+        document.addEventListener("keyup", (e) => keys[e.key] = false);
+
+        // Input Bottoni On-screen (Mobile)
+        document.getElementById("leftBtn").addEventListener("touchstart", () => keys["ArrowLeft"] = true);
+        document.getElementById("leftBtn").addEventListener("touchend", () => keys["ArrowLeft"] = false);
+        document.getElementById("leftBtn").addEventListener("mousedown", () => keys["ArrowLeft"] = true);
+        document.getElementById("leftBtn").addEventListener("mouseup", () => keys["ArrowLeft"] = false);
+
+        document.getElementById("rightBtn").addEventListener("touchstart", () => keys["ArrowRight"] = true);
+        document.getElementById("rightBtn").addEventListener("touchend", () => keys["ArrowRight"] = false);
+        document.getElementById("rightBtn").addEventListener("mousedown", () => keys["ArrowRight"] = true);
+        document.getElementById("rightBtn").addEventListener("mouseup", () => keys["ArrowRight"] = false);
+
+        document.getElementById("shootBtn").addEventListener("click", () => shootBullet());
+
+        function spawnEnemy() {
+            if (gameOver || gameWon) return;
+            let randomName = enemyNames[Math.floor(Math.random() * enemyNames.length)];
+            let enemy = {
+                x: Math.random() * (canvas.width - 100) + 10,
+                y: -20,
+                width: 80,
+                height: 25,
+                text: randomName,
+                speed: 1.5 + (score * 0.1) // Aumenta velocità man mano che si gioca
+            };
+            enemies.push(enemy);
+        }
+
+        // Genera nemici ogni 2 secondi
+        let enemySpawner = setInterval(spawnEnemy, 2000);
+
+        function shootBullet() {
+            if (gameOver) {
+                resetGame();
+                return;
+            }
+            if (gameWon) return;
+            bullets.push({ x: player.x + player.width / 2 - 2, y: player.y, width: 4, height: 10, speed: 7 });
+        }
+
+        // Spara anche con la barra spaziatrice
+        document.addEventListener("keydown", (e) => {
+            if (e.key === " " || e.key === "Spacebar") {
+                e.preventDefault();
+                shootBullet();
+            }
+        });
+
+        function resetGame() {
+            player.x = 280;
+            bullets = [];
+            enemies = [];
+            score = 0;
+            gameOver = false;
+            gameWon = false;
+            document.getElementById("hologram-container").style.display = "none";
+        }
+
+        // Loop principale del gioco
+        function update() {
+            // Movimento Giocatore
+            if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
+            if (keys["ArrowRight"] && player.x < canvas.width - player.width) player.x += player.speed;
+
+            // Aggiorna proiettili
+            bullets.forEach((bullet, index) => {
+                bullet.y -= bullet.speed;
+                if (bullet.y < 0) bullets.splice(index, 1);
+            });
+
+            // Aggiorna nemici
+            enemies.forEach((enemy, eIndex) => {
+                enemy.y += enemy.speed;
+
+                // Collisione nemico con fondo (Sconfitta)
+                if (enemy.y > canvas.height) {
+                    gameOver = true;
+                }
+
+                // Collisione proiettile-nemico
+                bullets.forEach((bullet, bIndex) => {
+                    if (bullet.x < enemy.x + enemy.width &&
+                        bullet.x + bullet.width > enemy.x &&
+                        bullet.y < enemy.y + enemy.height &&
+                        bullet.y + bullet.height > enemy.y) {
+                        
+                        enemies.splice(eIndex, 1);
+                        bullets.splice(bIndex, 1);
+                        score++;
+
+                        if (score >= 10) {
+                            gameWon = true;
+                            document.getElementById("hologram-container").style.display = "block";
+                        }
+                    }
+                });
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (gameOver) {
+                ctx.fillStyle = "#ff5555";
+                ctx.font = "24px Poppins";
+                ctx.textAlign = "center";
+                ctx.fillText("I PROFESSORI TI HANNO BOCCIATO!", canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = "16px Poppins";
+                ctx.fillText("Premi SPAZIO o SPARA per riprovare l'appello", canvas.width / 2, canvas.height / 2 + 20);
+                return;
+            }
+
+            if (gameWon) {
+                ctx.fillStyle = "#00ffcc";
+                ctx.font = "30px Poppins";
+                ctx.textAlign = "center";
+                ctx.fillText("TESI APPROVATA! 110 E LODE", canvas.width / 2, canvas.height / 2 - 10);
+                ctx.font = "16px Poppins";
+                ctx.fillStyle = "#94a3b8";
+                ctx.fillText("La Forza è potente in te. Ologramma sbloccato!", canvas.width / 2, canvas.height / 2 + 20);
+                return;
+            }
+
+            // Disegna Giocatore (X-Wing stilizzato)
+            ctx.fillStyle = "#00ffcc";
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#00ffcc";
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.fillRect(player.x + player.width/2 - 5, player.y - 10, 10, 10); // Punta
+            ctx.shadowBlur = 0; // reset
+
+            // Disegna Proiettili (Laser Verdi)
+            ctx.fillStyle = "#2ecc71";
+            bullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            });
+
+            // Disegna Nemici (Esami in rosso)
+            enemies.forEach(enemy => {
+                ctx.fillStyle = "rgba(231, 76, 60, 0.2)";
+                ctx.strokeStyle = "#e74c3c";
+                ctx.lineWidth = 1;
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                ctx.strokeRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                
+                ctx.fillStyle = "#fff";
+                ctx.font = "11px Poppins";
+                ctx.textAlign = "center";
+                ctx.fillText(enemy.text, enemy.x + enemy.width / 2, enemy.y + 17);
+            });
+
+            // Disegna il Punteggio in alto a sinistra
+            ctx.fillStyle = "#fff";
+            ctx.font = "16px Poppins";
+            ctx.textAlign = "left";
+            ctx.fillText("Esami superati: " + score + "/10", 20, 30);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Avvia il loop del gioco
+        gameLoop();
+    </script>
+</body>
+</html>
